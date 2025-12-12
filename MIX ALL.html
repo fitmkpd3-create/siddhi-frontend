@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DMRC SIDDHI – Admin & User Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-body">
+<div id="portal-header-host"></div>
+<script src="loadHeader.js"></script>
+
+<div class="app-shell">
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="top-bar-title">SIDDHI 2.0 – Administration</div>
+    <div class="top-bar-meta">
+      <span>Logged in as: HQ_Approver</span>
+      <span>FY: 2025–26</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-title">HQ Administration</div>
+      <div class="nav-item active" data-view="hqUsers">
+        <span class="icon">👤</span> <span>HQ Users</span>
+      </div>
+      <div class="nav-item" data-view="hqDepots">
+        <span class="icon">🚉</span> <span>Depot Master</span>
+      </div>
+
+      <div class="sidebar-title" style="margin-top:12px;">Depot Administration</div>
+      <div class="nav-item" data-view="diUsers">
+        <span class="icon">🏢</span> <span>DI – Depot Users</span>
+      </div>
+
+      <div class="sidebar-title" style="margin-top:12px;">Depot Administration</div>
+      <div class="nav-item" data-view="hqUsers" >
+        <span class="icon">🏢</span> <span> HQ Reports</span>
+      </div>
+      <input type="button" value="Login" onclick="window.location.href='HQ_Screen.html';">
+
+      <div class="sidebar-footer">
+        DMRC Rolling Stock<br> SIDDHI 2.0 – Admin Console
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- HQ USERS VIEW -->
+      <section class="view active" id="view-hqUsers">
+        <div>
+          <div class="view-title">HQ User Management</div>
+          <div class="view-subtitle">
+            Create and manage HQ_Approver, HQ_Reviewer, and DI_Depot users. Assign depots and roles.
+          </div>
+        </div>
+
+        <!-- Add User Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Create New HQ User</div>
+              <div class="card-subtitle">Use this form to add new HQ or DI users.</div>
+            </div>
+          </div>
+
+          <form class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="hq_username">Username</label>
+              <input class="form-input" id="hq_username" placeholder="hq.approver1" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="hq_fullname">Full Name</label>
+              <input class="form-input" id="hq_fullname" placeholder="Name of User" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="hq_email">Email</label>
+              <input class="form-input" id="hq_email" placeholder="user@dmrc.org" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="hq_role">Role</label>
+              <select class="form-select" id="hq_role">
+                <option value="">Select Role</option>
+                <option>HQ_Approver</option>
+                <option>HQ_Reviewer</option>
+                <option>DI_Depot</option>
+              </select>
+              <div class="form-hint">DI_Depot users will manage their depot’s DM & Tech users.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="hq_depot">Depot (for DI users)</label>
+              <select class="form-select" id="hq_depot">
+                <option value="">Not Applicable</option>
+                <option>SPD</option>
+                <option>AJD</option>
+                <option>MKD</option>
+              </select>
+              <div class="form-hint">Leave blank for HQ_Approver / HQ_Reviewer.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-select">
+                <option>Active</option>
+                <option>Disabled</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Initial Password (auto)</label>
+              <input class="form-input" value="Auto-generated" readonly />
+              <div class="form-hint">Password reset link will be emailed to the user.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">&nbsp;</label>
+              <button type="button" class="btn btn-primary">Create User</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- User List -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Existing HQ & DI Users</div>
+              <div class="card-subtitle">Edit roles, depots, status and reset passwords.</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-row">
+              <label>Filter by Role:</label>
+              <select class="filter-select">
+                <option>All</option>
+                <option>HQ_Approver</option>
+                <option>HQ_Reviewer</option>
+                <option>DI_Depot</option>
+              </select>
+              <label>Depot:</label>
+              <select class="filter-select">
+                <option>All</option>
+                <option>SPD</option>
+                <option>AJD</option>
+                <option>MKD</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary">Export Users CSV</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Role</th>
+                  <th>Depot</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>hq.approver</td>
+                  <td>HQ Approver 1</td>
+                  <td>HQ_Approver</td>
+                  <td>–</td>
+                  <td><span class="badge green">Active</span></td>
+                  <td>
+                    <button class="btn btn-ghost">Reset Password</button>
+                    <button class="btn btn-secondary">Disable</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>di.ajd</td>
+                  <td>DI AJD</td>
+                  <td>DI_Depot</td>
+                  <td>AJD</td>
+                  <td><span class="badge green">Active</span></td>
+                  <td>
+                    <button class="btn btn-ghost">Reset Password</button>
+                    <button class="btn btn-danger">Delete</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>hq.reviewer</td>
+                  <td>HQ Reviewer 1</td>
+                  <td>HQ_Reviewer</td>
+                  <td>–</td>
+                  <td><span class="badge grey">Disabled</span></td>
+                  <td>
+                    <button class="btn btn-secondary">Enable</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HQ DEPOT MASTER VIEW -->
+      <section class="view" id="view-hqDepots">
+        <div>
+          <div class="view-title">Depot Master (HQ)</div>
+          <div class="view-subtitle">
+            Add, edit, or remove depots. Set group, line and number of cars.
+          </div>
+        </div>
+
+        <!-- Add / Edit Depot Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Add / Edit Depot</div>
+              <div class="card-subtitle">Use this form to create new depots or update existing ones.</div>
+            </div>
+          </div>
+
+          <form class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="depot_code">Depot Code</label>
+              <input class="form-input" id="depot_code" placeholder="e.g., AJD">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="depot_name">Depot Name</label>
+              <input class="form-input" id="depot_name" placeholder="e.g., Ajronda Depot">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="depot_line">Line</label>
+              <select class="form-select" id="depot_line">
+                <option>Line 1</option>
+                <option>Line 2</option>
+                <option>Line 3</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="depot_group">SIDDHI Group</label>
+              <select class="form-select" id="depot_group">
+                <option>G1</option>
+                <option>G2</option>
+                <option>G3</option>
+                <option>G4</option>
+                <option>G5</option>
+                <option>G6</option>
+              </select>
+              <div class="form-hint">Used for Maintenance Cost group-wise KPI.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="depot_cars">No. of Cars</label>
+              <input class="form-input" id="depot_cars" type="number" min="0" placeholder="e.g., 120">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-select">
+                <option>Active</option>
+                <option>Inactive</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">&nbsp;</label>
+              <button type="button" class="btn btn-primary">Save Depot</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Depot List -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Existing Depots</div>
+              <div class="card-subtitle">You can modify or delete depots here.</div>
+            </div>
+            <button class="btn btn-secondary">Export Depot List</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Depot Code</th>
+                  <th>Depot Name</th>
+                  <th>Line</th>
+                  <th>Group</th>
+                  <th>No. of Cars</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>SPD</td>
+                  <td>Shastri Park Depot</td>
+                  <td>Line 1</td>
+                  <td>G1</td>
+                  <td class="number-cell">120</td>
+                  <td><span class="badge green">Active</span></td>
+                  <td>
+                    <button class="btn btn-ghost">Edit</button>
+                    <button class="btn btn-danger">Delete</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>AJD</td>
+                  <td>Ajronda Depot</td>
+                  <td>Line 3</td>
+                  <td>G4</td>
+                  <td class="number-cell">96</td>
+                  <td><span class="badge green">Active</span></td>
+                  <td>
+                    <button class="btn btn-ghost">Edit</button>
+                    <button class="btn btn-danger">Delete</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>VND</td>
+                  <td>Vinod Nagar Depot</td>
+                  <td>Line 7</td>
+                  <td>G5</td>
+                  <td class="number-cell">144</td>
+                  <td><span class="badge grey">Inactive</span></td>
+                  <td>
+                    <button class="btn btn-ghost">Edit</button>
+                    <button class="btn btn-danger">Delete</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DI USERS VIEW -->
+      <section class="view" id="view-diUsers">
+        <div>
+          <div class="view-title">DI – Depot User Management</div>
+          <div class="view-subtitle">
+            DI_Depot can create and manage DM_Depot and Tech_Depot users for their own depot only.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Create DM or Tech User</div>
+              <div class="card-subtitle">Depot is fixed as per DI login.</div>
+            </div>
+            <span class="badge grey">Depot: AJD (example)</span>
+          </div>
+
+          <form class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="di_username">Username</label>
+              <input class="form-input" id="di_username" placeholder="dm.ajd or tech.ajd1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="di_fullname">Full Name</label>
+              <input class="form-input" id="di_fullname" placeholder="User Name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="di_role">Role</label>
+              <select class="form-select" id="di_role">
+                <option value="">Select Role</option>
+                <option>DM_Depot</option>
+                <option>Tech_Depot</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-select">
+                <option>Active</option>
+                <option>Disabled</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">&nbsp;</label>
+              <button type="button" class="btn btn-primary">Create Depot User</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Depot User List -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Existing Depot Users (AJD)</div>
+              <div class="card-subtitle">DM & Tech users created under this DI.</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Last Login</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>dm.ajd</td>
+                  <td>Depot Manager AJD</td>
+                  <td>DM_Depot</td>
+                  <td><span class="badge green">Active</span></td>
+                  <td>03-Apr-2025 09:10</td>
+                  <td>
+                    <button class="btn btn-ghost">Reset Password</button>
+                    <button class="btn btn-secondary">Disable</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>tech.ajd1</td>
+                  <td>Tech Cell User 1</td>
+                  <td>Tech_Depot</td>
+                  <td><span class="badge green">Active</span></td>
+                  <td>02-Apr-2025 18:30</td>
+                  <td>
+                    <button class="btn btn-ghost">Reset Password</button>
+                    <button class="btn btn-danger">Delete</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>tech.ajd2</td>
+                  <td>Tech Cell User 2</td>
+                  <td>Tech_Depot</td>
+                  <td><span class="badge grey">Disabled</span></td>
+                  <td>–</td>
+                  <td>
+                    <button class="btn btn-secondary">Enable</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-subtitle">
+            Note: DI_Depot can only manage users for their assigned depot. HQ can see all users across depots.
+          </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent User Actions (Audit)</div>
+              <div class="card-subtitle">Simplified example – backend should log everything.</div>
+            </div>
+          </div>
+
+          <div class="history-item">
+            03-Apr-2025 09:15 – DI AJD created user <b>dm.ajd</b>.
+          </div>
+          <div class="history-item">
+            02-Apr-2025 18:32 – DI AJD created user <b>tech.ajd1</b>.
+          </div>
+          <div class="history-item">
+            01-Apr-2025 10:25 – DI AJD disabled user <b>tech.ajd2</b>.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// Simple view switching
+const navItems = document.querySelectorAll(".nav-item");
+const views = document.querySelectorAll(".view");
+
+function showView(viewId) {
+  views.forEach(v => v.classList.toggle("active", v.id === "view-" + viewId));
+  navItems.forEach(n => n.classList.toggle("active", n.getAttribute("data-view") === viewId));
+}
+
+navItems.forEach(item => {
+  item.addEventListener("click", () => {
+    const viewId = item.getAttribute("data-view");
+    showView(viewId);
+  });
+});
+
+// default
+showView("hqUsers");
+</script>
+</body>
+</html>

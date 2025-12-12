@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DMRC SIDDHI – Public Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+/* ===== COLORS ===== */
+:root {
+  --primary-blue:#1b4f72;
+  --primary-green:#2e7d32;
+  --bg-light:#f5f7fa;
+  --border-soft:#d0d7e2;
+  --card-bg:#ffffff;
+}
+
+/* ===== GLOBAL ===== */
+body {
+  margin:0;
+  font-family:"Segoe UI", Calibri, sans-serif;
+  background:var(--bg-light);
+  color:#222;
+}
+
+/* HEADER */
+.header {
+  background:linear-gradient(90deg,var(--primary-blue),var(--primary-green));
+  color:white;
+  padding:16px 20px;
+}
+
+.header-title {
+  font-size:1.5rem;
+  font-family:"Bookman Old Style", serif;
+  font-weight:bold;
+}
+
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:16px;
+}
+
+.card {
+  background:white;
+  padding:16px;
+  margin-bottom:20px;
+  border-radius:16px;
+  border:1px solid var(--border-soft);
+  box-shadow:0px 2px 4px rgba(0,0,0,0.05);
+}
+
+.section-title {
+  font-family:"Bookman Old Style", serif;
+  font-size:1.1rem;
+  margin-bottom:8px;
+}
+
+/* GRID CARDS */
+.card-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+  gap:12px;
+}
+
+.metric-card {
+  background:#f7fafc;
+  border:1px solid var(--border-soft);
+  border-radius:12px;
+  padding:12px;
+  text-align:center;
+}
+
+.metric-label { font-size:.8rem; color:#444; }
+.metric-value { font-size:1.3rem; font-weight:bold; color:var(--primary-blue);}
+.metric-depot { font-size:.9rem; color:var(--primary-green); font-weight:bold;}
+
+/* TABLE */
+.table-wrap {
+  border:1px solid var(--border-soft);
+  border-radius:12px;
+  overflow:auto;
+  background:white;
+}
+table {
+  width:100%; border-collapse:collapse; font-size:.85rem;
+}
+th, td {
+  padding:8px 10px; border:1px solid #e5e7eb;
+  white-space:nowrap;
+}
+th {
+  background:#e8f0fe;
+  font-family:"Bookman Old Style", serif;
+}
+
+/* CHART */
+.chart-container {
+  width:100%;
+  height:320px;
+}
+
+/* DEPOT PROFILE MODAL */
+.modal {
+  display:none;
+  position:fixed;
+  z-index:9999;
+  padding-top:40px;
+  left:0; top:0; width:100%; height:100%;
+  overflow:auto;
+  background:rgba(0,0,0,0.6);
+}
+
+.modal-content {
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:16px;
+  width:90%;
+  max-width:800px;
+}
+
+.close {
+  float:right;
+  font-size:1.4rem;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+/* --- Header Layout Fix --- */
+
+.header {
+    display: flex;
+    justify-content: space-between;   /* Title left — Nav right */
+    align-items: center;              /* Vertically center */
+    padding: 10px 20px;
+}
+
+/* Left side (Title + subtitle stacked) */
+.header-left {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navigation bar aligned right */
+.public-nav {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.nav-link:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+</style>
+</head>
+
+<body>
+<div id="portal-header-host"></div>
+<script src="loadHeader.js"></script>
+
+
+
+
+
+<div class="card">
+
+</div>
+<!-- MONTH SELECTOR -->
+<div class="card">
+  <div class="section-title">Select Month</div>
+  <select id="monthSelect" style="padding:6px 12px; border-radius:8px; border:1px solid #ccc;">
+    <option>April 2025</option>
+    <option>May 2025</option>
+  </select>
+</div>
+
+<!-- HIGHLIGHTS -->
+<div class="card">
+  <div class="section-title">Monthly Highlights</div>
+
+  <div class="card-grid">
+    <div class="metric-card">
+      <div class="metric-label">Top Depot</div>
+      <div class="metric-value" id="topScore">7.34</div>
+      <div class="metric-depot" id="topDepot">SPD</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">Lowest Depot</div>
+      <div class="metric-value" id="lowScore">6.10</div>
+      <div class="metric-depot" id="lowDepot">AJD</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">Best KPI</div>
+      <div class="metric-value">Safety</div>
+      <div class="metric-depot">Across Depots</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">Avg SIDDHI Score</div>
+      <div class="metric-value">6.82</div>
+    </div>
+  </div>
+</div>
+
+<!-- RANKING TABLE -->
+<div class="card">
+  <div class="section-title">Depot Ranking</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Depot</th>
+          <th>SIDDHI Score</th>
+          <th>Availability</th>
+          <th>MDBF</th>
+          <th>Manpower</th>
+          <th>Cost</th>
+          <th>Safety</th>
+          <th>Budget</th>
+          <th>View</th>
+        </tr>
+      </thead>
+      <tbody id="rankingBody">
+        <tr>
+          <td>1</td><td>SPD</td><td>7.34</td><td>0.91</td><td>0.72</td><td>0.95</td><td>0.68</td><td>1.00</td><td>1.00</td>
+          <td><button onclick="openDepot('SPD')" style="padding:4px 10px;">Open</button></td>
+        </tr>
+        <tr>
+          <td>2</td><td>MKD</td><td>7.05</td><td>0.94</td><td>0.70</td><td>0.89</td><td>0.71</td><td>1.00</td><td>1.00</td>
+          <td><button onclick="openDepot('MKD')" style="padding:4px 10px;">Open</button></td>
+        </tr>
+        <tr>
+          <td>12</td><td>AJD</td><td>6.10</td><td>0.88</td><td>0.44</td><td>0.81</td><td>0.52</td><td>1.00</td><td>1.00</td>
+          <td><button onclick="openDepot('AJD')" style="padding:4px 10px;">Open</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SCORE BAR CHART -->
+<div class="card">
+  <div class="section-title">Depot-wise SIDDHI Score Chart</div>
+  <div class="chart-container">
+    <canvas id="siddhiBar"></canvas>
+  </div>
+</div>
+
+<!-- KPI TREND CHART -->
+<div class="card">
+  <div class="section-title">6-Month KPI Trends (Systemwide)</div>
+  <div class="chart-container">
+    <canvas id="trendChart"></canvas>
+  </div>
+</div>
+
+</div>
+
+<!-- DEPOT PROFILE MODAL -->
+<div id="depotModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeDepot()">&times;</span>
+
+    <h2 id="depotTitle" style="font-family:'Bookman Old Style';"></h2>
+
+    <!-- Trend -->
+    <h3>12-Month SIDDHI Trend</h3>
+    <canvas id="depotTrendChart" height="200"></canvas>
+
+    <!-- Radar -->
+    <h3>KPI Strength Map</h3>
+    <canvas id="radarChart" height="200"></canvas>
+
+    <br>
+    <button onclick="closeDepot()" style="padding:8px 16px;">Close</button>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// ======= DATA (DUMMY - IT WILL BE API) =======
+const depotData = {
+  SPD: { trend:[7.12,7.20,7.30,7.34,7.34,7.34], radar:[0.91,0.72,0.95,0.68,1.00] },
+  MKD: { trend:[6.90,6.95,7.00,7.05,7.05,7.05], radar:[0.94,0.70,0.89,0.71,1.00] },
+  AJD: { trend:[6.00,6.05,6.10,6.10,6.10,6.10], radar:[0.88,0.44,0.81,0.52,1.00] }
+};
+
+// ===== SCORE BAR CHART =====
+new Chart(document.getElementById("siddhiBar"), {
+  type:"bar",
+  data:{
+    labels:["SPD","MKD","KPD","AJD"],
+    datasets:[{
+      label:"SIDDHI Score",
+      data:[7.34,7.05,6.55,6.10],
+      backgroundColor:["#1b4f72","#2e7d32","#f5b041","#2874a6"]
+    }]
+  },
+  options:{ scales:{ y:{beginAtZero:true,max:10}}}
+});
+
+// ===== KPI TREND CHART =====
+new Chart(document.getElementById("trendChart"), {
+  type:"line",
+  data:{
+    labels:["Jan","Feb","Mar","Apr","May","Jun"],
+    datasets:[
+      { label:"Availability", data:[0.89,0.90,0.91,0.92,0.91,0.93], borderColor:"#1b4f72"},
+      { label:"MDBF", data:[0.65,0.66,0.68,0.70,0.71,0.72], borderColor:"#2e7d32"},
+      { label:"Cost", data:[0.55,0.58,0.56,0.60,0.59,0.61], borderColor:"#f5b041"},
+      { label:"Safety", data:[1.00,1.00,1.00,1.00,1.00,1.00], borderColor:"#4a235a"},
+    ]
+  },
+  options:{ responsive:true }
+});
+
+// ===== DEPOT PROFILE MODAL =====
+let depotTrendChart = null;
+let radarChart = null;
+
+function openDepot(depot) {
+  document.getElementById("depotModal").style.display="block";
+  document.getElementById("depotTitle").innerText = depot + " – Depot Performance";
+
+  const data = depotData[depot];
+
+  // destroy old charts if open
+  if(depotTrendChart) depotTrendChart.destroy();
+  if(radarChart) radarChart.destroy();
+
+  // Trend Chart
+  depotTrendChart = new Chart(document.getElementById("depotTrendChart"), {
+    type:"line",
+    data:{
+      labels:["Jan","Feb","Mar","Apr","May","Jun"],
+      datasets:[{
+        label:"SIDDHI Score",
+        data:data.trend,
+        borderColor:"#1b4f72"
+      }]
+    }
+  });
+
+  // Radar (KPI Map)
+  radarChart = new Chart(document.getElementById("radarChart"), {
+    type:"radar",
+    data:{
+      labels:["Availability","MDBF","Manpower","Cost","Safety"],
+      datasets:[{
+        label:"KPI Strength",
+        data:data.radar,
+        backgroundColor:"rgba(46,125,50,0.2)",
+        borderColor:"#2e7d32"
+      }]
+    },
+    options:{ scales:{ r:{ min:0, max:1 } } }
+  });
+}
+
+function closeDepot() {
+  document.getElementById("depotModal").style.display="none";
+}
+
+</script>
+
+</body>
+</html>

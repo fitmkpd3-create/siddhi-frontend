@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DMRC SIDDHI – Depot Approval Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* GLOBAL + COLORS (same family as HQ/Tech screens) */
+:root {
+  --primary-green: #2e7d32;
+  --primary-blue: #1b4f72;
+  --border-soft: #d0d7e2;
+  --bg-light: #f7f9fb;
+  --card-bg: #ffffff;
+  --header-blue: #ddebf7;
+  --header-green: #e2efda;
+  --header-orange: #fce4d6;
+  --header-yellow: #fff2cc;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-light);
+  font-family: Calibri, sans-serif;
+  color: #222;
+}
+
+.top-bar {
+  background: linear-gradient(90deg, var(--primary-blue), var(--primary-green));
+  color: #fff;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-bar-title {
+  font-family: "Bookman Old Style", serif;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.layout {
+  display: flex;
+  min-height: calc(100vh - 50px);
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 240px;
+  background: #111827;
+  color: #e5e7eb;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nav-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  transition: 0.15s;
+}
+
+.nav-item.active {
+  background: #1f2937;
+  border-color: #4b5563;
+  color: #fff;
+}
+
+.nav-item:hover {
+  background: #334155;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  font-size: 0.75rem;
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* MAIN PANEL */
+.main {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+/* CARDS */
+.card {
+  background: var(--card-bg);
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.card-title {
+  font-family: "Bookman Old Style", serif;
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.card-subtitle {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.table-wrap {
+  border-radius: 12px;
+  border: 1px solid #d0d7e2;
+  overflow: auto;
+  margin-top: 10px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+}
+
+th, td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+th {
+  background: #edf2ff;
+  font-family: "Bookman Old Style", serif;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.badge.pending {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+
+.badge.approved {
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+.badge.returned {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+/* BUTTONS */
+.btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--primary-green);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #fff;
+  border: 1px solid #cfd6e2;
+}
+
+.btn-danger {
+  background: #b91c1c;
+  color: #fff;
+}
+
+/* COMMENT BOX */
+.comment-box {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.comment-box textarea {
+  min-height: 80px;
+  resize: vertical;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #cfd6e2;
+}
+
+/* HISTORY LOG */
+.history-entry {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+
+</style>
+</head>
+<body>
+<div id="portal-header-host"></div>
+<script src="loadHeader.js"></script>
+
+
+<!-- TOP BAR -->
+<header class="top-bar">
+  <div class="top-bar-title">DMRC SIDDHI – Depot Approval Console</div>
+  <div>User: DM_Depot | Depot: AJD</div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="nav-item active" data-view="dmDashboard">📊 DM Dashboard</div>
+    <div class="nav-item" data-view="dmReview">📝 DM Review & Approval</div>
+    <div class="nav-item" data-view="diReview">🏢 DI Final Approval</div>
+    <div class="nav-item" data-view="history">📜 Approval History</div>
+
+    <div class="sidebar-footer">SIDDHI 2.0 – Depot Module</div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- DM DASHBOARD -->
+    <section class="view active" id="view-dmDashboard">
+      <div class="card">
+        <div class="card-title">DM Dashboard</div>
+        <div class="card-subtitle">Monthly submissions from Tech_Depot awaiting your review.</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Status</th>
+                <th>Submitted By</th>
+                <th>Submitted On</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>April 2025</td>
+                <td><span class="badge pending">Pending DM Review</span></td>
+                <td>tech.ajd</td>
+                <td>02-Apr-2025</td>
+                <td><button class="btn btn-secondary" onclick="showView('dmReview')">Open</button></td>
+              </tr>
+              <tr>
+                <td>March 2025</td>
+                <td><span class="badge approved">Approved by DM</span></td>
+                <td>tech.ajd</td>
+                <td>02-Mar-2025</td>
+                <td><button class="btn btn-secondary">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DM REVIEW SCREEN -->
+    <section class="view" id="view-dmReview">
+      <div class="card">
+        <div class="card-title">DM Review – April 2025</div>
+        <div class="card-subtitle">Review data submitted by Tech_Depot. Approve to forward to DI_Depot or send back with comments.</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Value</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Trains Required</td>
+                <td>34</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Trains Available</td>
+                <td>31</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Car-km</td>
+                <td>452000</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Maintenance Cost</td>
+                <td>12,500,000</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="comment-box">
+          <label>Add Comment (optional):</label>
+          <textarea placeholder="Explain reasons for approval or send-back..."></textarea>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button class="btn btn-danger">Send Back to Tech_Depot</button>
+          <button class="btn btn-primary">Approve → Forward to DI_Depot</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DI FINAL APPROVAL SCREEN -->
+    <section class="view" id="view-diReview">
+      <div class="card">
+        <div class="card-title">DI Final Approval – April 2025</div>
+        <div class="card-subtitle">Review DM-approved data. Approve to HQ or send back to DM.</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Value</th>
+                <th>DM Comment</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Availability %</td>
+                <td>91.2%</td>
+                <td>Corrected availability count.</td>
+              </tr>
+              <tr>
+                <td>MDBF</td>
+                <td>452,000</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Cost per Car</td>
+                <td>36,200</td>
+                <td>Ok as per group G4.</td>
+              </tr>
+              <tr>
+                <td>Energy/Water</td>
+                <td>Normal Range</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="comment-box">
+          <label>DI Comments (optional):</label>
+          <textarea placeholder="Add DI remarks before sending to HQ"></textarea>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button class="btn btn-danger">Send Back to DM_Depot</button>
+          <button class="btn btn-primary">Approve → Forward to HQ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPROVAL HISTORY -->
+    <section class="view" id="view-history">
+      <div class="card">
+        <div class="card-title">Approval History – April 2025</div>
+        <div class="card-subtitle">All actions with timestamps for audit and transparency.</div>
+
+        <div class="history-entry">
+          <b>02 Apr 2025 – 09:12 AM</b>  
+          Tech_Depot submitted data to DM_Depot.
+        </div>
+
+        <div class="history-entry">
+          <b>03 Apr 2025 – 10:33 AM</b>  
+          DM_Depot added remark “Availability corrected” and approved to DI.
+        </div>
+
+        <div class="history-entry">
+          <b>04 Apr 2025 – 02:10 PM</b>  
+          DI_Depot approved and forwarded data to HQ.
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// Simple view switching (same logic as HQ screen)
+const navItems = document.querySelectorAll(".nav-item");
+const views = document.querySelectorAll(".view");
+
+function showView(id) {
+  views.forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + id).classList.add("active");
+
+  navItems.forEach(n => n.classList.remove("active"));
+  document.querySelector(`[data-view="${id}"]`).classList.add("active");
+}
+</script>
+
+</body>
+</html>

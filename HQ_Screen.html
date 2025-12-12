@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DMRC SIDDHI – HQ Control Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --primary-green: #2e7d32;
+      --primary-blue: #1b4f72;
+      --accent-orange: #f5b041;
+      --bg-light: #f7f9fb;
+      --card-bg: #ffffff;
+      --border-soft: #d0d7e2;
+      --header-green: #e2efda;
+      --header-orange: #fce4d6;
+      --header-blue: #ddebf7;
+      --header-yellow: #fff2cc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Calibri", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: var(--bg-light);
+      color: #222;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      background: linear-gradient(90deg, var(--primary-blue), var(--primary-green));
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .top-bar-title {
+      font-family: "Bookman Old Style", "Times New Roman", serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .top-bar-meta {
+      font-size: 0.85rem;
+      text-align: right;
+    }
+
+    .top-bar-meta span {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* LAYOUT: SIDEBAR + MAIN */
+    .layout {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      padding: 0 8px;
+      margin-bottom: 4px;
+    }
+
+    .nav-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s,
+        transform 0.1s;
+    }
+
+    .nav-item span.icon {
+      font-size: 1rem;
+    }
+
+    .nav-item.active {
+      background: #1f2937;
+      border-color: #4b5563;
+      color: #fff;
+      transform: translateX(1px);
+    }
+
+    .nav-item:hover {
+      background: #111827;
+      border-color: #374151;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 0.75rem;
+      color: #6b7280;
+      padding: 8px;
+      border-top: 1px solid #374151;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none; /* can be replaced with a collapsible menu for mobile */
+      }
+    }
+
+    .main {
+      flex: 1;
+      padding: 16px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* COMMON UI ELEMENTS */
+
+    .view-title {
+      font-family: "Bookman Old Style", "Times New Roman", serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .view-subtitle {
+      font-size: 0.85rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary-green);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(46, 125, 50, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #256628;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #333;
+      border: 1px solid #cfd6e2;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f7fb;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #555;
+      border: 1px dashed #cfd6e2;
+    }
+
+    .btn-ghost:hover {
+      background: #f9fafc;
+    }
+
+    .btn-danger {
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #4b5563;
+    }
+
+    .pill.green {
+      border-color: #9ae6b4;
+      background: #ecfdf3;
+      color: #166534;
+    }
+
+    .pill.red {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      padding: 14px 16px 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-family: "Bookman Old Style", "Times New Roman", serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: #555;
+    }
+
+    .card-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid #dde3f0;
+      background: #f9fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .metric-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .metric-note {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .metric-badge {
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f3f4f6;
+    }
+
+    .table-wrap {
+      border-radius: 12px;
+      border: 1px solid #d0d7e2;
+      overflow: auto;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th,
+    td {
+      border: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #edf2ff;
+      font-family: "Bookman Old Style", "Times New Roman", serif;
+      font-size: 0.8rem;
+    }
+
+    tr:nth-child(even) td {
+      background: #f9fafb;
+    }
+
+    .number-cell {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editable-cell input {
+      width: 80px;
+      padding: 3px 5px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      outline: none;
+    }
+
+    .editable-cell input:focus {
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    /* FILTER BAR */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .filter-row label {
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    .filter-input,
+    .filter-select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.8rem;
+      background: #ffffff;
+      outline: none;
+    }
+
+    /* VIEW VISIBILITY */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .hint-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fef9c3;
+      border: 1px solid #facc15;
+      font-size: 0.8rem;
+    }
+
+    .badge-status {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid #cbd5e1;
+      background: #f9fafb;
+    }
+
+    .badge-status.approved {
+      border-color: #86efac;
+      background: #ecfdf3;
+      color: #166534;
+    }
+
+    .badge-status.pending {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .badge-status.returned {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+<div id="portal-header-host"></div>
+<script src="loadHeader.js"></script>
+
+<div class="app-shell">
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="top-bar-title">DMRC – SIDDHI HQ Control Panel</div>
+    <div class="top-bar-meta">
+      <span>Role: HQ_Reviewer</span>
+      <span>FY: 2025–26</span>
+      <span>User: hq.reviewer@dmrc</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Navigation</div>
+      <div class="nav-item active" data-view="dashboard">
+        <span class="icon">📊</span>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item" data-view="kpiTargets">
+        <span class="icon">🎯</span>
+        <span>KPI Targets</span>
+      </div>
+      <div class="nav-item" data-view="monthlyReview">
+        <span class="icon">📑</span>
+        <span>Monthly Review</span>
+      </div>
+      <div class="nav-item" data-view="budget">
+        <span class="icon">💰</span>
+        <span>Budget (FY)</span>
+      </div>
+      <div class="nav-item" data-view="innovation">
+        <span class="icon">💡</span>
+        <span>Innovation Scoring</span>
+      </div>
+      <div class="nav-item" data-view="safety">
+        <span class="icon">⚠️</span>
+        <span>Safety Penalty</span>
+      </div>
+      <div class="nav-item" data-view="reports">
+        <span class="icon">📄</span>
+        <span>Reports</span>
+      </div>
+
+      <div class="sidebar-footer">
+        SIDDHI 2.0 – HQ Module<br />
+        Designed for DMRC Rolling Stock.
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- DASHBOARD VIEW -->
+      <section class="view active" id="view-dashboard">
+        <div>
+          <div class="view-title">HQ Dashboard</div>
+          <div class="view-subtitle">
+            Overview of SIDDHI performance across all depots for the selected month.
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="filter-row">
+              <label for="dash_month">Month:</label>
+              <select id="dash_month" class="filter-select">
+                <option>April 2025</option>
+                <option>May 2025</option>
+              </select>
+              <label for="dash_line">Line:</label>
+              <select id="dash_line" class="filter-select">
+                <option>All Lines</option>
+                <option>Line 1</option>
+                <option>Line 2</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary">Export Overview CSV</button>
+          </div>
+        </div>
+
+        <div class="card card-grid-4">
+          <div class="metric-card">
+            <div class="metric-label">Top Performing Depot</div>
+            <div class="metric-value">SPD</div>
+            <div class="metric-note">SIDDHI Score: 7.34</div>
+            <span class="metric-badge">↑ vs last month</span>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Lowest Performing Depot</div>
+            <div class="metric-value">AJD</div>
+            <div class="metric-note">SIDDHI Score: 6.10</div>
+            <span class="metric-badge">Check Cost & MDBF</span>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Best KPI Overall</div>
+            <div class="metric-value">Safety</div>
+            <div class="metric-note">No major incidents in this month.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Pending Reviews</div>
+            <div class="metric-value">3</div>
+            <div class="metric-note">Awaiting HQ approval.</div>
+            <span class="metric-badge">Click Monthly Review</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Depot-wise SIDDHI Summary</div>
+              <div class="card-subtitle">
+                High-level scores by KPI for quick comparison.
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Depot</th>
+                  <th>SIDDHI Score</th>
+                  <th>Availability</th>
+                  <th>MDBF</th>
+                  <th>Manpower</th>
+                  <th>Cost</th>
+                  <th>Safety</th>
+                  <th>Budget</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>SPD</td>
+                  <td class="number-cell">7.34</td>
+                  <td class="number-cell">0.91</td>
+                  <td class="number-cell">0.72</td>
+                  <td class="number-cell">0.95</td>
+                  <td class="number-cell">0.68</td>
+                  <td class="number-cell">1.00</td>
+                  <td class="number-cell">1.00</td>
+                  <td><span class="badge-status approved">Approved</span></td>
+                </tr>
+                <tr>
+                  <td>AJD</td>
+                  <td class="number-cell">6.10</td>
+                  <td class="number-cell">0.88</td>
+                  <td class="number-cell">0.44</td>
+                  <td class="number-cell">0.81</td>
+                  <td class="number-cell">0.52</td>
+                  <td class="number-cell">1.00</td>
+                  <td class="number-cell">1.00</td>
+                  <td><span class="badge-status pending">Pending HQ</span></td>
+                </tr>
+                <tr>
+                  <td>MKD</td>
+                  <td class="number-cell">7.05</td>
+                  <td class="number-cell">0.94</td>
+                  <td class="number-cell">0.70</td>
+                  <td class="number-cell">0.89</td>
+                  <td class="number-cell">0.71</td>
+                  <td class="number-cell">1.00</td>
+                  <td class="number-cell">1.00</td>
+                  <td><span class="badge-status approved">Approved</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="hint" style="margin-top:6px;">
+            Click a depot row in the real system to open “Monthly Review” pre-filtered for that depot.
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI TARGETS VIEW -->
+      <section class="view" id="view-kpiTargets">
+        <div class="view-title">KPI Target Editor</div>
+        <div class="view-subtitle">
+          Set fixed targets per depot for Availability, MDBF, Manpower, Energy, and Water.
+          Maintenance Cost target will be derived from group average automatically.
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="filter-row">
+              <label for="kpi_fy">Financial Year:</label>
+              <select id="kpi_fy" class="filter-select">
+                <option>2025–26</option>
+                <option>2026–27</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary">Import from Excel</button>
+            <button class="btn btn-primary">Save All Changes</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Depot</th>
+                <th>Avail Target (%)</th>
+                <th>MDBF Target (km)</th>
+                <th>FL per Car</th>
+                <th>WS per Car</th>
+                <th>Energy Target (kWh/car)</th>
+                <th>Water Target (L/car)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SPD</td>
+                <td class="editable-cell"><input type="number" value="93"></td>
+                <td class="editable-cell"><input type="number" value="720000"></td>
+                <td class="editable-cell"><input type="number" step="0.01" value="0.50"></td>
+                <td class="editable-cell"><input type="number" step="0.01" value="0.25"></td>
+                <td class="editable-cell"><input type="number" value="300"></td>
+                <td class="editable-cell"><input type="number" value="2400"></td>
+              </tr>
+              <tr>
+                <td>AJD</td>
+                <td class="editable-cell"><input type="number" value="92"></td>
+                <td class="editable-cell"><input type="number" value="700000"></td>
+                <td class="editable-cell"><input type="number" step="0.01" value="0.50"></td>
+                <td class="editable-cell"><input type="number" step="0.01" value="0.25"></td>
+                <td class="editable-cell"><input type="number" value="300"></td>
+                <td class="editable-cell"><input type="number" value="2400"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hint" style="margin-top:6px;">
+          In the real system, edits by HQ_Reviewer will go into “Pending” state until HQ_Approver approves them.
+        </div>
+      </section>
+
+      <!-- MONTHLY REVIEW VIEW -->
+      <section class="view" id="view-monthlyReview">
+        <div class="view-title">Monthly Depot Data Review</div>
+        <div class="view-subtitle">
+          Review, correct, and approve depot-submitted data. This corresponds to your Excel “Monthwise Data”, “Activity Wise”, and “Depot wise score” sheets.
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="filter-row">
+              <label for="mr_depot">Depot:</label>
+              <select id="mr_depot" class="filter-select">
+                <option>AJD</option>
+                <option>SPD</option>
+                <option>MKD</option>
+              </select>
+              <label for="mr_month">Month:</label>
+              <select id="mr_month" class="filter-select">
+                <option>April 2025</option>
+                <option>May 2025</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary">Open CSV Snapshot</button>
+            <button class="btn btn-secondary">Open PDF Snapshot</button>
+          </div>
+        </div>
+
+        <!-- RAW INPUTS & KPI TABS -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Raw Data (as submitted by Depot)</div>
+              <div class="card-subtitle">
+                These are values entered by Tech/DM/DI. HQ can correct in exceptional cases.
+              </div>
+            </div>
+            <div>
+              <span class="pill">Status: <b>Under HQ Review</b></span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Value</th>
+                  <th>Unit</th>
+                  <th>Editable?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Trains Required (Peak)</td>
+                  <td class="editable-cell"><input type="number" value="34"></td>
+                  <td>Trains</td>
+                  <td>Yes (HQ override)</td>
+                </tr>
+                <tr>
+                  <td>Trains Available (Peak)</td>
+                  <td class="editable-cell"><input type="number" value="31"></td>
+                  <td>Trains</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <td>Total Car-km Run</td>
+                  <td class="editable-cell"><input type="number" value="452000"></td>
+                  <td>km</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <td>Service Affecting Failures</td>
+                  <td class="editable-cell"><input type="number" value="3"></td>
+                  <td>nos</td>
+                  <td>Yes</td>
+                </tr>
+                <tr>
+                  <td>Maintenance Cost (Monthly)</td>
+                  <td class="editable-cell"><input type="number" value="12500000"></td>
+                  <td>₹</td>
+                  <td>Yes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="hint" style="margin-top:6px;">
+            Any change here should be tracked in an audit log. In your backend, store old vs new values along with who changed and when.
+          </div>
+        </div>
+
+        <!-- KPI SCORES CARD -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">KPI Scores (Calculated)</div>
+              <div class="card-subtitle">
+                Final SIDDHI score for this Depot + Month will be based on these values.
+              </div>
+            </div>
+            <div class="pill green">Final SIDDHI Score: <b>6.83</b></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>KPI</th>
+                  <th>Value</th>
+                  <th>Target</th>
+                  <th>Score (0–1)</th>
+                  <th>Weight</th>
+                  <th>Weighted Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Train Availability</td>
+                  <td class="number-cell">91.4%</td>
+                  <td class="number-cell">93%</td>
+                  <td class="number-cell">0.91</td>
+                  <td class="number-cell">0.20</td>
+                  <td class="number-cell">0.182</td>
+                </tr>
+                <tr>
+                  <td>MDBF</td>
+                  <td class="number-cell">452,000</td>
+                  <td class="number-cell">720,000</td>
+                  <td class="number-cell">0.63</td>
+                  <td class="number-cell">0.20</td>
+                  <td class="number-cell">0.126</td>
+                </tr>
+                <tr>
+                  <td>Maintenance Cost per Car</td>
+                  <td class="number-cell">₹36,200</td>
+                  <td class="number-cell">Group Avg</td>
+                  <td class="number-cell">0.64</td>
+                  <td class="number-cell">0.05</td>
+                  <td class="number-cell">0.032</td>
+                </tr>
+                <tr>
+                  <td>Safety</td>
+                  <td class="number-cell">No major event</td>
+                  <td class="number-cell">–</td>
+                  <td class="number-cell">1.00</td>
+                  <td class="number-cell">0.10</td>
+                  <td class="number-cell">0.10</td>
+                </tr>
+                <tr>
+                  <td>Budget Utilization (FY)</td>
+                  <td class="number-cell">Pending (April)</td>
+                  <td class="number-cell">–</td>
+                  <td class="number-cell">1.00</td>
+                  <td class="number-cell">0.05</td>
+                  <td class="number-cell">0.05</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="toolbar" style="margin-top:8px;">
+            <div class="toolbar-left">
+              <button class="btn btn-secondary">Recalculate Scores</button>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-danger">Send Back to DI_Depot</button>
+              <button class="btn btn-primary">Approve & Finalize</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUDGET VIEW -->
+      <section class="view" id="view-budget">
+        <div class="view-title">Budget KPI – Financial Year</div>
+        <div class="view-subtitle">
+          Manage allocated budget per depot and monitor monthly utilization.
+          Scoring applies only in March based on FY ratio.
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="filter-row">
+              <label for="budget_fy">FY:</label>
+              <select id="budget_fy" class="filter-select">
+                <option>2025–26</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary">Export Budget Sheet</button>
+            <button class="btn btn-primary">Save Allocations</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Depot</th>
+                <th>Budget Allocated (₹ Cr)</th>
+                <th>YTD Utilized (₹ Cr)</th>
+                <th>% Utilized</th>
+                <th>Budget Score (final in March)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SPD</td>
+                <td class="editable-cell"><input type="number" value="45"></td>
+                <td class="number-cell">38.7</td>
+                <td class="number-cell">86.0%</td>
+                <td class="number-cell">0.86</td>
+              </tr>
+              <tr>
+                <td>AJD</td>
+                <td class="editable-cell"><input type="number" value="30"></td>
+                <td class="number-cell">29.9</td>
+                <td class="number-cell">99.7%</td>
+                <td class="number-cell">1.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hint-box" style="margin-top:6px;">
+          For Apr–Feb, Budget Score will be treated as 1.0 in SIDDHI score. In March, the system will compute
+          Utilized/Allocated and update the final Budget Score for the entire FY after HQ approval.
+        </div>
+      </section>
+
+      <!-- INNOVATION VIEW -->
+      <section class="view" id="view-innovation">
+        <div class="view-title">Innovation / Kaizen Scoring</div>
+        <div class="view-subtitle">
+          Review depot-submitted innovation details and assign scores (0–1).
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="filter-row">
+              <label for="inn_month">Month:</label>
+              <select id="inn_month" class="filter-select">
+                <option>April 2025</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-primary">Approve All Scored Entries</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Depot</th>
+                <th>Innovation Summary</th>
+                <th>Attachment</th>
+                <th>Score (0–1)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SPD</td>
+                <td>Introduction of new inspection jig reducing time by 25%.</td>
+                <td><button class="btn btn-ghost">View File</button></td>
+                <td class="editable-cell"><input type="number" step="0.1" value="0.8"></td>
+                <td><span class="badge-status pending">Pending HQ Approval</span></td>
+              </tr>
+              <tr>
+                <td>AJD</td>
+                <td>Kaizen on cleaning process for underframe, improved safety.</td>
+                <td><button class="btn btn-ghost">View File</button></td>
+                <td class="editable-cell"><input type="number" step="0.1" value="0.6"></td>
+                <td><span class="badge-status pending">Pending HQ Approval</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SAFETY PENALTY VIEW -->
+      <section class="view" id="view-safety">
+        <div class="view-title">Safety Penalty Tracker</div>
+        <div class="view-subtitle">
+          Track and close long-term penalties for major safety events (-3, -6, -12).
+        </div>
+
+        <div class="hint-box">
+          When a major safety lapse is recorded, a penalty entry is created. Each month, a -1 score may be applied
+          until HQ closes the penalty after corrective action is verified.
+        </div>
+
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Depot</th>
+                <th>Event Month</th>
+                <th>Severity</th>
+                <th>Active Penalty</th>
+                <th>Months Applied</th>
+                <th>Close Penalty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AJD</td>
+                <td>Jan 2025</td>
+                <td>Property Loss (-6)</td>
+                <td><span class="badge-status pending">Active</span></td>
+                <td class="number-cell">3</td>
+                <td><button class="btn btn-secondary">Close</button></td>
+              </tr>
+              <tr>
+                <td>MKD</td>
+                <td>Mar 2025</td>
+                <td>Life Loss (-12)</td>
+                <td><span class="badge-status pending">Active</span></td>
+                <td class="number-cell">1</td>
+                <td><button class="btn btn-secondary">Close</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REPORTS VIEW -->
+      <section class="view" id="view-reports">
+        <div class="view-title">Report Generation</div>
+        <div class="view-subtitle">
+          Generate monthly and annual SIDDHI reports in PDF format matching DMRC layouts.
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Monthly SIDDHI Report</div>
+              <div class="card-subtitle">
+                Combined report for all depots for a given month.
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-row" style="margin-bottom:8px;">
+            <label for="rep_month">Month:</label>
+            <select id="rep_month" class="filter-select">
+              <option>April 2025</option>
+              <option>May 2025</option>
+            </select>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-secondary">Preview Report</button>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-primary">Generate PDF</button>
+              <button class="btn btn-secondary">Publish to Portal</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Annual SIDDHI Report (FY)</div>
+              <div class="card-subtitle">
+                Final FY ranking and cumulative scores for archives and management review.
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-row" style="margin-bottom:8px;">
+            <label for="rep_fy">Financial Year:</label>
+            <select id="rep_fy" class="filter-select">
+              <option>2025–26</option>
+            </select>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-secondary">Preview Summary</button>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-primary">Generate Annual PDF</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // Simple view switching for sidebar navigation
+  const navItems = document.querySelectorAll(".nav-item");
+  const views = document.querySelectorAll(".view");
+
+  function showView(id) {
+    views.forEach((view) => {
+      view.classList.toggle("active", view.id === "view-" + id);
+    });
+  }
+
+  navItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      navItems.forEach((n) => n.classList.remove("active"));
+      item.classList.add("active");
+      const viewId = item.getAttribute("data-view");
+      showView(viewId);
+    });
+  });
+
+  // Initialize:
+  showView("dashboard");
+</script>
+</body>
+</html>

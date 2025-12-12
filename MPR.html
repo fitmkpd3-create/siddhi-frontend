@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Monthly Progress Report Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+    }
+
+    header {
+        background: linear-gradient(to right, #003671, #1971a1);
+        color: white;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .header-title {
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .nav {
+        display: flex;
+        gap: 20px;
+    }
+
+    .nav a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .container {
+        padding: 20px 30px;
+    }
+
+    .section-title {
+        font-size: 22px;
+        margin-bottom: 10px;
+        font-weight: bold;
+        color: #003671;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+
+    .card h3 {
+        margin: 0;
+        font-size: 18px;
+        color: #1971a1;
+    }
+
+    .card-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #003671;
+        margin-top: 8px;
+    }
+
+    .charts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px;
+    }
+
+    .chart-box {
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .chart-title {
+        margin-bottom: 10px;
+        font-weight: bold;
+        color: #1971a1;
+    }
+
+</style>
+</head>
+
+<body>
+<div id="portal-header-host"></div>
+<script src="loadHeader.js"></script>
+
+
+
+
+
+<div class="container">
+    
+    <div class="section-title">This Month Summary</div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Work Orders</h3>
+            <div class="card-value" id="wo_count">126</div>
+        </div>
+
+        <div class="card">
+            <h3>Completed Tasks</h3>
+            <div class="card-value" id="completed_count">113</div>
+        </div>
+
+        <div class="card">
+            <h3>Pending Tasks</h3>
+            <div class="card-value" id="pending_count">13</div>
+        </div>
+
+        <div class="card">
+            <h3>Compliance %</h3>
+            <div class="card-value" id="compliance_percent">89%</div>
+        </div>
+    </div>
+
+
+    <div class="section-title">Charts & Analytics</div>
+
+    <div class="charts">
+        
+        <!-- Chart 1 -->
+        <div class="chart-box">
+            <div class="chart-title">Work Orders Trend</div>
+            <canvas id="woTrendChart"></canvas>
+        </div>
+
+        <!-- Chart 2 -->
+        <div class="chart-box">
+            <div class="chart-title">Task Distribution</div>
+            <canvas id="taskPieChart"></canvas>
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+    // -------------------------------
+    // WORK ORDER TREND CHART
+    // -------------------------------
+    const woTrend = document.getElementById('woTrendChart');
+
+    new Chart(woTrend, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Work Orders',
+                data: [90, 110, 95, 120, 140, 126],
+                tension: 0.3,
+                borderWidth: 3
+            }]
+        }
+    });
+
+    // -------------------------------
+    // TASK DISTRIBUTION PIE CHART
+    // -------------------------------
+    const taskPie = document.getElementById('taskPieChart');
+
+    new Chart(taskPie, {
+        type: 'pie',
+        data: {
+            labels: ['Completed', 'Pending'],
+            datasets: [{
+                data: [113, 13]
+            }]
+        }
+    });
+</script>
+
+</body>
+</html>
